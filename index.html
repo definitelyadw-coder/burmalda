@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#262624">
+<meta name="theme-color" content="#0b0e15">
 <title>MultiLLM Chat</title>
 <style>
   :root { --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px); }
@@ -595,11 +595,9 @@ body .boot-ring{background:conic-gradient(from 0deg,#d97757,#e8a58b,rgba(232,165
 .input-meta #tokBadge{flex:1;min-width:0;max-width:none;order:0;justify-content:flex-end;text-align:right;font-size:12px;padding:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* пустой чат: приветствие и поле ввода по центру экрана */
-.main:has(.messages .placeholder){justify-content:center}
-.main:has(.messages .placeholder) .topbar{position:absolute;top:0;left:0;right:0}
-.main:has(.messages .placeholder) .messages{flex:none;overflow:visible;padding:0 16px}
-.main:has(.messages .placeholder) .placeholder{flex:none;padding:0 16px 22px}
-.main:has(.messages .placeholder) .input-area::before{display:none}
+#messages:has(.placeholder){padding:0 12px;background:radial-gradient(ellipse 340px 240px at 50% 38%,#16394666,transparent)}
+#messages .placeholder{margin:auto;padding:24px 0;flex:none;gap:28px}
+.input-area::before{display:none}
 
 /* боковая панель: проекты, пара и команда — строками под «Новый чат» */
 .sidebar-top{padding:16px 14px 8px}
@@ -688,7 +686,7 @@ body .boot-ring{background:conic-gradient(from 0deg,#d97757,#e8a58b,rgba(232,165
   <div class="topbar">
     <button class="btn-icon btn-menu" onclick="toggleDrawer()" aria-label="Меню">☰</button>
     <input id="chatTitle" placeholder="Новый чат" onchange="renameChat(this.value)">
-    <button class="btn-icon" onclick="editSys()" aria-label="Инструкция для чата">🧠</button>
+    <button class="btn-icon" onclick="editSys()" aria-label="Инструкция для чата">⚙️</button>
     <button class="btn-icon btn-menu" onclick="newChat()" aria-label="Новый чат">＋</button>
     <div class="topbar-sub">
       <select class="tag-filter" id="tagFilter" aria-label="Фильтр моделей">
@@ -701,7 +699,7 @@ body .boot-ring{background:conic-gradient(from 0deg,#d97757,#e8a58b,rgba(232,165
         <option value="free">🆓 Free</option>
         <option value="qwen">🟣 Qwen</option>
       </select>
-      <select class="model-select" id="modelSelect"></select>
+      <select class="model-select" id="modelSelect" aria-label="Модель"></select>
       <div id="tokBadge" onclick="setLimit()" style="cursor:pointer">🔋 —</div>
     </div>
   </div>
@@ -716,7 +714,7 @@ body .boot-ring{background:conic-gradient(from 0deg,#d97757,#e8a58b,rgba(232,165
     <div class="attach-row" id="attachRow"></div>
     <div class="input-row">
       <button class="btn-round" title="Прикрепить" onclick="document.getElementById('fileInput').click()">📎</button>
-      <textarea id="input" rows="1" placeholder="Напиши сообщение..."></textarea>
+      <textarea id="input" rows="1" placeholder="Спроси что угодно…"></textarea>
       <button class="btn-round btn-send" id="sendBtn" aria-label="Отправить" onclick="busy ? stopGen() : send()">➤</button>
     </div>
     <input type="file" id="fileInput" multiple accept="image/*,.pdf,application/pdf,.txt,.md,.json,.csv,.js,.py,.html,.apk,.zip,.exe,.dll,.sys,.scr,.ocx,.msi,application/vnd.android.package-archive,application/zip,application/x-msdownload,application/vnd.microsoft.portable-executable" hidden>
@@ -3492,13 +3490,27 @@ const TYPING = () => `<span class="typing" aria-hidden="true">${[0,1,2].map(i =>
 
 let rq = false;
 const renderSoon = () => { if (rq) return; rq = true; requestAnimationFrame(() => { rq = false; renderChat(); }); };
+const wave = `<svg class="wave" viewBox="0 -10 400 190" fill="none" aria-hidden="true">
+  <defs><linearGradient id="tide"><stop stop-color="#42eabe" stop-opacity="0"/><stop offset=".28" stop-color="#59ffce"/><stop offset=".54" stop-color="#61ceff"/><stop offset=".74" stop-color="#a495ff"/><stop offset="1" stop-color="#917bff" stop-opacity="0"/></linearGradient></defs>
+  <g stroke="url(#tide)" stroke-width=".85" opacity=".8">${Array.from({length:56},(_,i)=>{
+    const t=i/55;
+    return `<path d="M0 88 C82 ${88+60*t} ${110+68*t} ${-110+240*t} ${175+55*t} ${80-32*t+45*Math.sin(t*Math.PI)} S315 ${-60+215*t} 400 69"/>`;
+  }).join('')}</g></svg>`;
+
 function renderChat(force) {
   const chat = activeChat();
   const box = $('messages'), st = box.scrollTop, stick = force || box.scrollHeight - box.scrollTop - box.clientHeight < 80;
   $('chatTitle').value = chat ? chat.title : '';
   if (!chat || !chat.messages.length) {
-    { const hr = new Date().getHours(), g = hr < 5 ? 'Доброй ночи' : hr < 12 ? 'Доброе утро' : hr < 18 ? 'Добрый день' : 'Добрый вечер';
-      $('messages').innerHTML = `<div class="placeholder"><div class="greeting"><span class="big" aria-hidden="true"><svg viewBox="-26 -26 52 52" fill="none" stroke="currentColor" stroke-width="2">${[0,30,60,90,120,150].map(a=>`<ellipse rx="8" ry="24" transform="rotate(${a})"/>`).join('')}</svg></span><h1>${g}</h1></div><p>С чего начнём?</p><div class="chips"><button data-t="Сделай красивый одностраничный сайт: " onclick="useChip(this)">🌐 Сайт</button><button data-t="Напиши код: " onclick="useChip(this)">💻 Код</button><button data-t="Напиши текст: " onclick="useChip(this)">✏️ Текст</button><button data-t="Объясни простыми словами: " onclick="useChip(this)">🎓 Объясни</button><button data-t="Предложи идеи для: " onclick="useChip(this)">💡 Идеи</button></div></div>`; }
+    box.innerHTML = `<div class="placeholder">
+      <div class="greeting">${wave}<h1>Чем помочь?</h1></div>
+      <div class="chips">
+        <button data-t="Предложи идеи для: " onclick="useChip(this)">💡 Идеи</button>
+        <button data-t="Напиши код: " onclick="useChip(this)">💻 Код</button>
+        <button data-t="Напиши текст: " onclick="useChip(this)">✏️ Текст</button>
+        <button data-t="Сделай красивый одностраничный сайт: " onclick="useChip(this)">🌐 Создать сайт</button>
+        <button data-t="Объясни простыми словами: " onclick="useChip(this)">🎓 Объяснить</button>
+      </div></div>`;
     if (chat && chat.title) $('chatTitle').value = chat.title;
     return;
   }
@@ -7307,22 +7319,31 @@ const FB = 'https://cornapr-default-rtdb.firebaseio.com';
 /* ===== uiPolish: доводка интерфейса ===== */
 :root{--r-lg:18px;--r-md:12px;--shadow-soft:0 6px 24px rgba(0,0,0,.35)}
 
-/* без системных панелей: свои отступы сверху и снизу */
-.topbar{padding-top:max(calc(8px + var(--sat)),12px)!important;
-  background:rgba(26,26,26,.82)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
-  position:sticky;top:0;z-index:20}
+:root{color-scheme:dark;--bg:#0b0e15;--sf:#10141e;--rs:#171d29;--ln:#282f3e;--tx:#f4f7ff;--mu:#99a6bb;--ac:#65efd0;--ac2:#78f5d9;--acd:#37cbb4;--grad:linear-gradient(115deg,var(--ac),var(--acd));--serif:var(--sans);--ink:#092820}
+:root[style*="--ac:"]{--ink:white}
+body #boot{background:var(--bg)}
+body .boot-logo,.boot-track i,#boot.done .boot-ring{background-image:var(--grad)}
+body .boot-ring{background:conic-gradient(var(--ac),transparent)}
+.topbar{padding:calc(12px + var(--sat)) 14px 12px;background:var(--bg);gap:8px}
+#chatTitle{text-align:left;font:650 16px var(--sans);letter-spacing:-.025em}
+.topbar .btn-icon{color:#c1cce0;border-radius:50%}
+.topbar [onclick="newChat()"]{background:var(--rs);color:var(--ac2)}
+.logo{font-weight:750;letter-spacing:-.04em}
+.side-nav .pb,.sidebar-bottom .btn-ghost,.chat-item{color:#bac5d7}
+.sidebar-bottom .btn-ghost.on,.sidebar-bottom .btn-ghost.active,.side-nav .pb.on{background:var(--rs)}
 .input-area{padding-bottom:max(calc(12px + var(--sab)),16px)!important}
 .sidebar-top{padding-top:max(calc(16px + var(--sat)),22px)!important}
 
 /* боковая панель */
 .sidebar{box-shadow:none;transition:transform .28s cubic-bezier(.2,.8,.2,1)}
 .sidebar.open{box-shadow:0 0 60px rgba(0,0,0,.6)}
-.btn-new{background:var(--grad)!important;border:0;color:#fff;box-shadow:none}
+.btn-new{background:var(--ac);border:0;color:var(--ink);font-weight:650;height:44px;border-radius:14px}
+.btn-new:hover,.btn-new:active{background:var(--ac);filter:brightness(1.1)}
 .btn-new .ico{color:inherit}
 .btn-new:active{transform:scale(.98)}
 .chat-item{position:relative;transition:background .15s,transform .1s}
 .chat-item:active{transform:scale(.99)}
-.chat-item.active{background:rgba(217,119,87,.16)!important;color:var(--tx)}
+.chat-item.active{background:var(--rs)!important;color:var(--tx)}
 .chat-item.active::before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:3px;border-radius:3px;background:var(--ac)}
 .chat-item .del{opacity:.75!important;color:#b6b9be!important}
 .chat-item.active .del{color:var(--ac2)!important;opacity:1!important}
@@ -7347,30 +7368,36 @@ const FB = 'https://cornapr-default-rtdb.firebaseio.com';
 .projbar .pb.on{background:rgba(109,115,232,.18)!important}
 
 /* сообщения */
-.msg.user{background:linear-gradient(135deg,#6f76ea,#5c62d3)!important;color:#fff!important;border-radius:20px 20px 6px 20px!important;
-  box-shadow:0 4px 14px rgba(90,96,209,.25)}
+.msg.user{background:var(--rs);color:var(--tx);border-radius:20px 20px 6px 20px}
+.msg.assistant{font:400 16px/1.65 var(--sans)}
 .msg.user .meta .tag{background:rgba(255,255,255,.18)!important;color:#fff!important}
 .msg.assistant.pop,.msg.user.pop{animation-duration:.28s}
 .code{box-shadow:var(--shadow-soft)}
 .md pre,.code pre{font-size:13px;line-height:1.55}
 
 /* поле ввода */
-.input-row{grid-template-columns:auto auto minmax(0,1fr) auto;grid-template-areas:"ta ta ta ta" "att mic mdl snd";gap:4px;padding:14px 10px 10px;transition:border-color .2s,box-shadow .2s}
+.input-row{grid-template-columns:minmax(0,1fr) auto auto auto;grid-template-areas:"ta ta ta ta" "mdl att mic snd";gap:4px;padding:14px 10px 10px;border:1px solid #30394b;border-radius:26px;transition:border-color .2s}
 .input-row>#mmMic{grid-area:mic}
 .input-row>.btn-round{width:40px;height:40px}
 .input-row>#modelSelect,.input-meta #tagFilter{background-color:transparent!important;border:none!important;color:var(--tx)!important;font:500 13px var(--sans)!important;text-overflow:ellipsis}
-.input-row>#modelSelect{padding:8px!important}
-.input-row:focus-within{border-color:var(--ac);box-shadow:0 8px 28px #0003}
-.btn-send{background:var(--ac)!important;border-radius:50%!important;box-shadow:none}
-#messages .placeholder{gap:10px;padding:0 0 28px}
-.greeting{flex-direction:column;gap:18px}
-.greeting .big{width:52px;height:52px;animation:none;mask:none;-webkit-mask:none;background:none;color:var(--ac)}
-.greeting .big svg{width:100%;height:100%}
-.greeting h1{line-height:1.15}
-#messages .chips{display:grid;grid-template-columns:repeat(5,1fr);width:100%;max-width:480px;gap:6px}
-.chips button{flex-direction:column;justify-content:center;gap:8px;min-width:0;min-height:78px;padding:0;border-radius:16px;background:var(--rs);font-size:clamp(10px,3vw,13px);color:var(--tx)}
-.chips .ico{width:23px;height:23px;color:var(--ac2)}
-@media(max-height:650px){.main:has(.messages .placeholder){justify-content:flex-start}.main:has(.messages .placeholder) .topbar{position:static}.main:has(.messages .placeholder) .messages{flex:1;overflow:auto}.greeting .big{display:none}#messages .placeholder{margin:auto;padding:12px 0}.chips button{min-height:60px}}
+.input-row>#modelSelect{justify-self:start;text-align:left;max-width:min(100%,260px);padding:0 10px;appearance:auto;background:#222b3b!important;border-radius:20px;height:36px}
+.input-row:focus-within{border-color:#496577;box-shadow:0 8px 28px #0003}
+#input{font:400 16px/1.5 var(--sans);padding:2px 8px 16px}
+#input::placeholder{color:var(--mu)}
+#sendBtn{background:var(--ac);color:var(--ink);border-radius:50%}
+.input-meta{padding:4px 4px 0}
+.input-meta #tagFilter{color:var(--mu)!important}
+.greeting{flex-direction:column;gap:16px;width:100%}
+.wave{width:min(100%,420px);filter:drop-shadow(0 0 12px #43cfee38)}
+.greeting h1{font:700 clamp(32px,7vw,46px)/1.12 var(--sans);letter-spacing:-.05em}
+#messages .chips{max-width:390px;margin:0;gap:10px}
+.chips button{gap:7px;min-height:42px;padding:0 15px;border:1px solid var(--ln);border-radius:24px;background:var(--sf);font:500 14px var(--sans);color:#d9e2f2}
+.chips button:hover,.chips button:active{background:var(--rs);border-color:var(--ac)}
+.chips .ico{width:19px;height:19px;color:var(--ac2)}
+.chips [data-i=bulb]{color:#ffcc75}.chips [data-i=code]{color:#ab9aff}.chips [data-i=globe]{color:#79bcff}.chips [data-i=cap]{color:#f296bd}
+@media(max-width:365px){.chips button{font-size:13px;padding:0 10px}#messages .chips{gap:6px}}
+@media(max-height:680px){.wave{max-height:18vh}#messages .placeholder{padding:12px 0;gap:16px}.greeting{gap:8px}}
+@media(max-height:530px){.wave{display:none}}
 .btn-send:active{transform:scale(.93)}
 .btn-send:disabled{background:#2c2e32!important;box-shadow:none}
 .btn-round:active{transform:scale(.92);background:#2c2e32}
@@ -7492,7 +7519,7 @@ button{touch-action:manipulation}
   function renderTheme() {
     const b = $('thOverlay') && $('thOverlay').querySelector('.mb'); if (!b) return;
     const cur = state.theme || '', custom = cur[0] === '#' ? cur : '#e0763a';
-    let h = '<div class="th-grid"><button class="th-sw' + (!cur ? ' on' : '') + '" data-t=""><i style="background:linear-gradient(135deg,#6d73e8,#d97757)"></i>Как раньше</button>';
+    let h = '<div class="th-grid"><button class="th-sw' + (!cur ? ' on' : '') + '" data-t=""><i style="background:#65efd0"></i>Мятный</button>';
     for (const [k, n, c] of PRESETS) h += '<button class="th-sw' + (cur === k ? ' on' : '') + '" data-t="' + k + '"><i style="background:' + c + '"></i>' + n + '</button>';
     h += '</div><div class="th-row"><input type="color" id="thCol" value="' + custom + '"><div style="flex:1">Свой цвет</div><button class="th-sw' + (cur[0] === '#' ? ' on' : '') + '" id="thColGo" style="padding:9px 14px">Применить</button></div>'
       + '<div class="th-note">Цвет применяется ко всему интерфейсу: кнопки, свои сообщения, рамки, ссылки, заставка. Выбор запоминается.</div>';
