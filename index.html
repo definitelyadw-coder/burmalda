@@ -582,7 +582,7 @@ body .boot-ring{background:conic-gradient(from 0deg,#d97757,#e8a58b,rgba(232,165
 
 /* поле ввода: текст сверху, снизу скрепка слева, модель и отправка справа */
 .input-area{padding:0 14px calc(10px + var(--sab))}
-.input-area>.input-row,.input-area>.attach-row,.input-area>.input-meta{max-width:var(--col);margin-inline:auto;width:100%}
+.input-area>.input-row,.input-area>.attach-row{max-width:var(--col);margin-inline:auto;width:100%}
 .input-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"ta ta ta" "att mdl snd";align-items:center;gap:0 6px;padding:12px 10px 10px 14px;border-radius:26px}
 .input-row textarea{grid-area:ta;padding:2px 4px 10px;min-height:28px;max-height:200px}
 .input-row>.btn-round:not(.btn-send){grid-area:att;justify-self:start}
@@ -590,9 +590,6 @@ body .boot-ring{background:conic-gradient(from 0deg,#d97757,#e8a58b,rgba(232,165
 .input-row>#modelSelect{grid-area:mdl;justify-self:end;width:auto;max-width:100%;min-width:0;padding:8px 24px 8px 10px;border:0;border-radius:10px;color:var(--mu);font-size:13.5px;text-align:right;text-overflow:ellipsis;-webkit-appearance:none;appearance:none;background-color:transparent;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239c9a92' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9l6 6 6-6'/></svg>");background-repeat:no-repeat;background-position:right 6px center}
 .input-row>#modelSelect:hover{background-color:rgba(255,255,255,.06);color:var(--tx)}
 #modelSelect option{background:#30302e;color:#faf9f5}
-.input-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 8px 0;font-size:12px;color:var(--mu)}
-.input-meta #tagFilter{flex:none;width:auto;max-width:45%;padding:4px 6px;background:transparent;border:0;color:var(--mu);font-size:12px;border-radius:8px}
-.input-meta #tokBadge{flex:1;min-width:0;max-width:none;order:0;justify-content:flex-end;text-align:right;font-size:12px;padding:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* пустой чат: приветствие и поле ввода по центру экрана */
 #messages:has(.placeholder){padding:0 12px;background:radial-gradient(ellipse 340px 240px at 50% 38%,#16394666,transparent)}
@@ -667,18 +664,26 @@ body .boot-ring{background:conic-gradient(from 0deg,#d97757,#e8a58b,rgba(232,165
   </div>
   <div class="chat-list"><h3>Чаты</h3><input id="chatQ" class="chat-q" placeholder="Поиск по чатам" oninput="renderChatList()" autocomplete="off"><div id="chatList"></div></div>
   <div class="sidebar-bottom">
-    <button class="btn-ghost" id="acctBtn" onclick="acctClick()">🔒 Войти через Google</button>
+    <button class="btn-ghost" onclick="openKeys()">🔑 API-ключи</button>
+    <details name="nav" id="chatOptions"><summary>💬 Настройки чата</summary>
+    <button class="btn-ghost" onclick="closeDrawer();editSys()">📝 Инструкция для чата</button>
     <button class="btn-ghost" id="toolsBtn" onclick="toggleTools()">🌐 Интернет и GitHub</button>
     <button class="btn-ghost" id="thinkBtn" onclick="toggleThink()">💭 Размышления</button>
     <button class="btn-ghost" onclick="openMemory()">🧠 Память моделей</button>
+    <label id="filterRow">Фильтр моделей</label>
+    </details>
+    <details name="nav" id="workspaceNav"><summary>📁 Проекты и инструменты</summary>
     <button class="btn-ghost" onclick="openConnectors()">🔌 Коннекторы</button>
     <button class="btn-ghost" onclick="openVideo()">🎬 Видео</button>
     <button class="btn-ghost" onclick="openSkills()">🎓 Навыки</button>
+    </details>
+    <details name="nav"><summary>⚙️ Приложение</summary>
+    <button class="btn-ghost" id="acctBtn" onclick="acctClick()">🔒 Войти через Google</button>
     <button class="btn-ghost" onclick="openRank()">🏆 Рейтинг моделей</button>
-    <button class="btn-ghost" onclick="openProviders()">⚙️ Провайдеры и ключи</button>
-    <button class="btn-ghost" onclick="openKeys()">🔑 Ключи: копировать / изменить</button>
+    <button class="btn-ghost" onclick="openProviders()">⚙️ Провайдеры и данные</button>
     <button class="btn-ghost" onclick="openTheme()">🎨 Тема оформления</button>
     <button class="btn-ghost" id="updBtn" onclick="openUpd()">🔄 Обновление приложения</button>
+    </details>
   </div>
 </div>
 
@@ -686,7 +691,6 @@ body .boot-ring{background:conic-gradient(from 0deg,#d97757,#e8a58b,rgba(232,165
   <div class="topbar">
     <button class="btn-icon btn-menu" onclick="toggleDrawer()" aria-label="Меню">☰</button>
     <input id="chatTitle" placeholder="Новый чат" onchange="renameChat(this.value)">
-    <button class="btn-icon" onclick="editSys()" aria-label="Инструкция для чата">⚙️</button>
     <button class="btn-icon btn-menu" onclick="newChat()" aria-label="Новый чат">＋</button>
     <div class="topbar-sub">
       <select class="tag-filter" id="tagFilter" aria-label="Фильтр моделей">
@@ -700,7 +704,7 @@ body .boot-ring{background:conic-gradient(from 0deg,#d97757,#e8a58b,rgba(232,165
         <option value="qwen">🟣 Qwen</option>
       </select>
       <select class="model-select" id="modelSelect" aria-label="Модель"></select>
-      <div id="tokBadge" onclick="setLimit()" style="cursor:pointer">🔋 —</div>
+      <button class="btn-ghost" id="tokBadge" onclick="closeDrawer();setLimit()">🔋 —</button>
     </div>
   </div>
   <div class="projbar">
@@ -727,29 +731,30 @@ body .boot-ring{background:conic-gradient(from 0deg,#d97757,#e8a58b,rgba(232,165
 <!-- ⚙️ Провайдеры -->
 <script>
 (function(){
-  var area=document.querySelector('.input-area'),row=document.querySelector('.input-row');
-  var ms=document.getElementById('modelSelect'),tf=document.getElementById('tagFilter'),tb=document.getElementById('tokBadge'),sb=document.getElementById('sendBtn');
-  if(row&&ms&&sb)row.insertBefore(ms,sb);
-  if(area&&(tf||tb)){var m=document.createElement('div');m.className='input-meta';if(tf)m.appendChild(tf);if(tb)m.appendChild(tb);area.appendChild(m);}
-  var top=document.querySelector('.sidebar-top');
-  if(top){var nav=document.createElement('div');nav.className='side-nav';
-    ['pbProj','pbProjX','pbDuo','pbTeam'].forEach(function(id){var e=document.getElementById(id);if(e)nav.appendChild(e);});
-    top.appendChild(nav);}
+  const byId = id => document.getElementById(id);
+  byId('sendBtn').before(byId('modelSelect'));
+  byId('filterRow').append(byId('tagFilter'));
+  byId('chatOptions').append(byId('tokBadge'));
+  const bar = document.querySelector('.projbar');
+  bar.classList.add('side-nav');
+  byId('workspaceNav').querySelector('summary').after(bar);
 })();
 </script>
 <div class="overlay" id="provOverlay">
   <div class="modal">
     <button class="btn-close-modal" onclick="closeProviders()">✕</button>
-    <h2>⚙️ Провайдеры и API-ключи</h2>
-    <button class="btn-sm" style="width:100%;margin-bottom:10px" onclick="openKeys()">🔑 Все ключи: копировать и изменить</button>
-    <h4>Встроенные (бесплатные tier'ы)</h4>
+    <h2>⚙️ Провайдеры и данные</h2>
+    <button class="btn-ghost" onclick="openKeys()">🔑 API-ключи</button>
+    <details><summary>Все провайдеры и модели</summary>
     <div id="builtinKeys"></div>
     <button class="btn-sm" onclick="refreshModels(true)">🔄 Обновить список моделей</button>
     <div id="modelsStatus" style="font-size:12px;color:#93969b;margin-top:8px;line-height:1.6"></div>
-    <h4>Настройки</h4>
+    </details>
+    <details><summary>Настройки моделей</summary>
     <label style="display:flex;gap:10px;align-items:center;font-size:14px;margin-bottom:10px"><input type="checkbox" id="autoSw" style="width:20px;height:20px;flex-shrink:0" onchange="state.autoSwitch=this.checked;save()"> Автопереключение модели при лимите или ошибке</label>
     <label style="display:flex;gap:10px;align-items:center;font-size:14px;margin-bottom:10px"><input type="checkbox" id="autoChk" style="width:20px;height:20px;flex-shrink:0" onchange="state.autoCheck=this.checked;save()"> Авто-проверка сайта на «экране телефона» после правок моделей</label>
-    <h4>🌐 Интернет и GitHub для моделей</h4>
+    </details>
+    <details><summary>Интернет и GitHub</summary>
     <label style="display:flex;gap:10px;align-items:center;font-size:14px;margin-bottom:10px"><input type="checkbox" id="agentSw" style="width:20px;height:20px;flex-shrink:0" onchange="state.agent=this.checked;save();applyAgent()"> 🤖 Режим агента: правки кусками, запуск JS, план и работа до готовности</label>
     <label style="display:flex;gap:10px;align-items:center;font-size:14px;margin-bottom:10px"><input type="checkbox" id="toolsSw" style="width:20px;height:20px;flex-shrink:0" onchange="state.tools=this.checked;save();updToolsBtn()"> Модели сами ищут в интернете, читают страницы и берут код с GitHub</label>
     <label style="display:flex;gap:10px;align-items:center;font-size:14px;margin-bottom:10px"><input type="checkbox" id="thinkSw" style="width:20px;height:20px;flex-shrink:0" onchange="state.think=this.checked;save();updThinkBtn();renderChat()"> 💭 Размышления (монолог) моделей. Выкл — DeepSeek и другие отвечают сразу, блок «Монолог» скрыт</label>
@@ -758,11 +763,14 @@ body .boot-ring{background:conic-gradient(from 0deg,#d97757,#e8a58b,rgba(232,165
     <div style="font-size:12px;color:#93969b;line-height:1.6;margin-bottom:8px">GitHub работает и без токена (60 запросов в час); с токеном — 5000 и поиск по коду. Для общего поиска нужен ключ Tavily или Gemini (он у тебя уже может быть); без них поиск идёт только по Википедии. Страницы читаются напрямую или через r.jina.ai.</div>
     <button class="btn-ghost" style="width:100%;margin-bottom:6px" onclick="testTools()">🧪 Проверить доступ</button>
     <div id="toolsTest" style="font-size:12px;color:#93969b;line-height:1.6;margin-bottom:10px"></div>
+    </details>
+    <details><summary>Инструкции и данные</summary>
     <div id="offBox" style="font-size:13px;color:#93969b;line-height:1.7;margin-bottom:10px"></div>
     <button class="btn-ghost" style="width:100%;margin-bottom:8px" onclick="editDefSys()">🧠 Инструкция по умолчанию</button>
     <div style="display:flex;gap:8px"><button class="btn-ghost" style="flex:1" onclick="exportData()">⬆ Экспорт</button><button class="btn-ghost" style="flex:1" onclick="importData()">⬇ Импорт</button></div>
     <div style="display:flex;gap:8px;margin-top:8px"><button class="btn-ghost" style="flex:1" onclick="cloudPush()">☁ В облако</button><button class="btn-ghost" style="flex:1" onclick="cloudPull()">☁ Из облака</button></div>
-    <h4>Добавить свой ИИ (OpenAI-совместимый)</h4>
+    </details>
+    <details><summary>Свой ИИ (OpenAI-совместимый)</summary>
     <div class="field"><span class="lbl">Название</span><input id="npName" placeholder="MyLocal"></div>
     <div class="field"><span class="lbl">Base URL</span><input id="npUrl" placeholder="http://localhost:11434/v1/chat/completions"></div>
     <div class="field"><span class="lbl">API-ключ (не нужен — «none»)</span><input id="npKey" value="none"></div>
@@ -778,6 +786,7 @@ body .boot-ring{background:conic-gradient(from 0deg,#d97757,#e8a58b,rgba(232,165
     <button class="btn-sm" onclick="addCustomProvider()">＋ Добавить</button>
     <button class="btn-ghost" style="width:100%;margin-top:8px" onclick="quickAddAgentRouter()">⚡ Быстро добавить AgentRouter (с маскировкой)</button>
     <div id="customList" style="margin-top:12px;"></div>
+    </details>
   </div>
 </div>
 
@@ -3504,13 +3513,13 @@ function renderChat(force) {
   if (!chat || !chat.messages.length) {
     box.innerHTML = `<div class="placeholder">
       <div class="greeting">${wave}<h1>Чем помочь?</h1></div>
-      <div class="chips">
+      <details class="examples"><summary>💡 Примеры запросов</summary><div class="chips">
         <button data-t="Предложи идеи для: " onclick="useChip(this)">💡 Идеи</button>
         <button data-t="Напиши код: " onclick="useChip(this)">💻 Код</button>
         <button data-t="Напиши текст: " onclick="useChip(this)">✏️ Текст</button>
         <button data-t="Сделай красивый одностраничный сайт: " onclick="useChip(this)">🌐 Создать сайт</button>
         <button data-t="Объясни простыми словами: " onclick="useChip(this)">🎓 Объяснить</button>
-      </div></div>`;
+      </div></details></div>`;
     if (chat && chat.title) $('chatTitle').value = chat.title;
     return;
   }
@@ -4413,8 +4422,8 @@ async function send() {
   const chat = activeChat(); if (!chat) return;
   const text = $('input').value.trim();
   if (!text && !attachments.length) return;
-  const pe = preflight(getProvider($('modelSelect').value));
-  if (pe) { chat.messages.push({ role:'error', content:pe }); renderChat(true); save(); return; }
+  const provider = getProvider($('modelSelect').value);
+  if (preflight(provider)) { openKeys(provider.key ? 'cf' : 'k:' + provider.pid); return; }
   if (!chat.messages.length) { chat.title = text.slice(0,40) || 'Картинка'; renderMenu(); }
   chat.messages.push({ role:'user', content:text, attachments:[...attachments] });
   { const fl = attachments.filter(a => a.text != null); if (fl.length) toast('Файл в запросе целиком: ' + fl.map(a => a.name + ' — ' + a.text.length + ' симв.').join('; ')); }
@@ -6425,7 +6434,7 @@ openProviders = function () {
     const m = document.querySelector('#provOverlay .modal'), old = document.getElementById('mmProvX'); if (old) old.remove();
     const d = document.createElement('div'); d.id = 'mmProvX';
     d.innerHTML = '<h4>🐍 Python в браузере</h4><label style="display:flex;gap:10px;align-items:center;font-size:14px;margin-bottom:10px"><input type="checkbox" id="mmPy" style="width:20px;height:20px;flex-shrink:0"> Разрешить моделям тег &lt;py&gt;<br></label>';
-    m.appendChild(d);
+    m.querySelector('#autoSw').closest('details').appendChild(d);
     $('mmPy').checked = state.py !== false; $('mmPy').onchange = e => { state.py = e.target.checked; save(); };
     const bx = document.createElement('div'); bx.innerHTML = '<h4>🔓 Бинарные файлы</h4><label style="display:flex;gap:10px;align-items:center;font-size:14px;margin-bottom:6px"><input type="checkbox" id="mmBinRead" style="width:20px;height:20px;flex-shrink:0"> Дать разрешение читать бинарники (dex etc)</label><div style="font-size:12px;color:#93969b;line-height:1.6;margin-bottom:10px">Моделям станут доступны <b>&lt;read mode="strings"/hex"&gt;</b> для .dex, .so, resources.arsc, .bin внутри APK/ZIP и авто-разбор прикреплённых EXE/DLL. Менять бинарники всё равно нельзя.</div>'; d.appendChild(bx);
     $('mmBinRead').checked = state.binRead !== false; $('mmBinRead').onchange = e => { state.binRead = e.target.checked; save(); };
@@ -7028,8 +7037,6 @@ window.openDesign = openDesign;
   bar.appendChild(b);
   const upd = () => { b.classList.toggle('on', S().master !== false); };
   upd(); b.addEventListener('click', () => setTimeout(upd, 400));
-  const sb = document.querySelector('.sidebar-bottom');
-  if (sb && !document.getElementById('dskSide')) { const s = document.createElement('button'); s.className = 'btn-ghost'; s.id = 'dskSide'; s.textContent = '🎨 Дизайн-скиллы'; s.onclick = () => openDesign(); sb.insertBefore(s, sb.children[3] || null); }
 })();
 window.mmDesign = { buildDesign, lint, SK, DIRS };
 (() => { const m = document.getElementById('messages'); if (!m) return;
@@ -7379,14 +7386,12 @@ body .boot-ring{background:conic-gradient(var(--ac),transparent)}
 .input-row{grid-template-columns:minmax(0,1fr) auto auto auto;grid-template-areas:"ta ta ta ta" "mdl att mic snd";gap:4px;padding:14px 10px 10px;border:1px solid #30394b;border-radius:26px;transition:border-color .2s}
 .input-row>#mmMic{grid-area:mic}
 .input-row>.btn-round{width:40px;height:40px}
-.input-row>#modelSelect,.input-meta #tagFilter{background-color:transparent!important;border:none!important;color:var(--tx)!important;font:500 13px var(--sans)!important;text-overflow:ellipsis}
+.input-row>#modelSelect{background-color:transparent!important;border:none!important;color:var(--tx)!important;font:500 13px var(--sans)!important;text-overflow:ellipsis}
 .input-row>#modelSelect{justify-self:start;text-align:left;max-width:min(100%,260px);padding:0 10px;appearance:auto;background:#222b3b!important;border-radius:20px;height:36px}
 .input-row:focus-within{border-color:#496577;box-shadow:0 8px 28px #0003}
 #input{font:400 16px/1.5 var(--sans);padding:2px 8px 16px}
 #input::placeholder{color:var(--mu)}
 #sendBtn{background:var(--ac);color:var(--ink);border-radius:50%}
-.input-meta{padding:4px 4px 0}
-.input-meta #tagFilter{color:var(--mu)!important}
 .greeting{flex-direction:column;gap:16px;width:100%}
 .wave{width:min(100%,420px);filter:drop-shadow(0 0 12px #43cfee38)}
 .greeting h1{font:700 clamp(32px,7vw,46px)/1.12 var(--sans);letter-spacing:-.05em}
@@ -7603,22 +7608,42 @@ button{touch-action:manipulation}
 </script>
 
 <style id="keysCss">
-.kr{border:1px solid #34363a;border-radius:12px;background:#151617;padding:10px 12px;margin-bottom:8px}
-.kr .kn{font-size:14px;font-weight:600;word-break:break-word}
-.kr .kv{font-size:12px;color:#93969b;margin:4px 0 8px;word-break:break-all;font-family:ui-monospace,Menlo,monospace}
+.examples summary,.sidebar-bottom summary,#filterRow{display:flex;align-items:center;gap:10px;padding:12px;font:500 14px var(--sans);cursor:pointer;list-style:none;color:#bac5d7}
+.examples summary{width:fit-content;margin:auto;color:var(--mu)}
+.examples summary::-webkit-details-marker,.sidebar-bottom summary::-webkit-details-marker{display:none}
+.examples summary:after,.sidebar-bottom summary:after{content:'';width:7px;height:7px;border:solid var(--mu);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:-3px 3px 0 auto}
+.examples[open] summary:after,.sidebar-bottom details[open] summary:after{transform:rotate(225deg);margin-top:4px}
+.examples summary:hover,.sidebar-bottom summary:hover,.sidebar-bottom details[open] summary{color:var(--ac2)}
+.sidebar-bottom details[open]{background:var(--bg);border-radius:14px}
+.sidebar-bottom:has(details[open]){max-height:70dvh}
+#provOverlay .modal{background:var(--sf)}
+#provOverlay summary{padding:16px 4px;cursor:pointer;border-top:1px solid var(--ln);font-size:15px}
+.sidebar-bottom .btn-ghost{width:100%;min-height:44px}
+#workspaceNav .projbar{display:flex!important;padding:0;border:none;max-height:none;overflow:visible;background:none}
+#workspaceNav .pb{background:none!important;color:#bac5d7;min-height:42px;max-width:100%}
+#workspaceNav .pb.on{color:var(--ac2)}
+#filterRow select{margin-left:auto;width:92px}
+#chatOptions #tokBadge{max-width:100%;justify-content:start;text-align:left}
+#keysOverlay .modal{max-width:440px;background:var(--sf)}
+#keysOverlay .btn-close-modal{top:0;margin:0 0 -38px auto;box-shadow:none}
+#keysOverlay h2{font:650 21px var(--sans);min-height:38px;margin-bottom:18px}
+#keysOverlay h2 .ico{color:var(--ac2)}
+.kr{display:grid;gap:16px;font:500 14px var(--sans)}
+.kr label{display:grid;gap:8px;color:#c4cfe1;min-width:0}
+.kr input,.kr select,.kr button{min-width:0;width:100%;padding:13px;border-radius:14px;border:1px solid var(--ln);background:var(--rs);color:var(--tx);font:inherit}
+.kr input,.kr select{font-size:16px}
+.kr a,.kr output{color:var(--ac2);font-size:13px}
+.kr button{cursor:pointer}
+.kr [data-a=save]{background:var(--ac);color:var(--ink);font-weight:650}
+.kr [data-a=remove]{color:#ff9494;background:transparent;border:0}
 .kr .kb{display:flex;gap:8px}
-.kr .kb button{flex:1;padding:10px 8px;border-radius:10px;border:1px solid #34363a;background:#26282b;color:#ececed;font-size:13.5px;cursor:pointer}
-.kr .kb button:active{transform:scale(.97)}
-.kr .kb button:disabled{opacity:.4}
-.kr input{width:100%;padding:11px 12px;border-radius:10px;border:1px solid #34363a;background:#0f1011;color:#ececed;font-size:14px;margin:6px 0 8px;font-family:ui-monospace,Menlo,monospace}
 </style>
 <script id="keysMgr">
 /* ===== 🔑 Ключи: у каждого ключа кнопки «Копировать» и «Изменить» ===== */
 (function () {
   'use strict';
   const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const mask = v => (!v ? '' : v.length <= 10 ? '••••••' : v.slice(0, 4) + '••••' + v.slice(-4));
-  let editing = null, dirty = false;
+  let selected, editing, dirty = false;
 
   function items() {
     const L = [];
@@ -7638,18 +7663,25 @@ button{touch-action:manipulation}
   function render() {
     const o = document.getElementById('keysOverlay'); if (!o) return;
     const b = o.querySelector('.mb');
-    b.innerHTML = '<div style="font-size:12px;color:#93969b;line-height:1.55;margin-bottom:10px">Ключи хранятся только на этом телефоне. «Копировать» кладёт ключ целиком в буфер обмена, «Изменить» открывает поле для правки (пустое поле удаляет ключ).</div>' +
-      items().map(it => {
-        const v = it.get(), id = E(it.id);
-        if (editing === it.id) return '<div class="kr"><div class="kn">' + E(it.name) + '</div><input id="keInp" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value="' + E(v) + '" placeholder="вставь ключ"><div class="kb"><button data-a="save" data-i="' + id + '">💾 Сохранить</button><button data-a="cancel">Отмена</button></div></div>';
-        return '<div class="kr"><div class="kn">' + E(it.name) + '</div><div class="kv">' + (v ? E(mask(v)) : (it.none ? 'без ключа' : 'не задан')) + '</div><div class="kb"><button data-a="copy" data-i="' + id + '"' + (v ? '' : ' disabled') + '>📋 Копировать</button><button data-a="edit" data-i="' + id + '">✏️ Изменить</button></div></div>';
-      }).join('');
-    if (editing) { const e = document.getElementById('keInp'); if (e) setTimeout(() => { e.focus(); }, 50); }
+    const list = items(), it = list.find(x => x.id === selected) || list[0];
+    selected = it.id;
+    const url = BUILTIN[selected.slice(2)]?.keyUrl;
+    const label = selected === 'cf' ? 'Account ID' : selected === 'gh' ? 'Токен' : 'API-ключ';
+    b.innerHTML = `<label>Сервис<select id="keyService">${list.map(x => `<option value="${E(x.id)}" ${x.id === selected ? 'selected' : ''}>${E(x.name)}${x.get() ? ' · сохранено' : ''}</option>`).join('')}</select></label>`;
+    if (it.get() && !editing) {
+      b.insertAdjacentHTML('beforeend', `<output>✓ ${label} сохранён</output><div class="kb"><button data-a="copy">Копировать</button><button data-a="edit">Изменить</button></div><button data-a="remove">Удалить</button>`);
+    } else {
+      b.insertAdjacentHTML('beforeend', `<label>${label}${it.none ? ' (необязательно)' : ''}<input id="keInp" type="password" autocomplete="off" placeholder="Вставь ${label}"></label>
+        ${url ? `<a href="https://${E(url)}" target="_blank" rel="noopener">Получить ключ на сайте ${E(it.name)} ↗</a>` : ''}
+        <div class="kb">${editing ? '<button data-a="cancel">Отмена</button>' : ''}<button data-a="save">Сохранить</button></div>`);
+      if (editing) { $('keInp').value = it.get(); $('keInp').select(); }
+    }
+    $('keyService').onchange = e => { selected = e.target.value; editing = false; render(); $('keyService').focus(); };
   }
 
   function closeKeys() {
     const o = document.getElementById('keysOverlay'); if (o) o.classList.remove('open');
-    editing = null;
+    o.querySelector('.mb').replaceChildren();
     if (dirty) {   // окно «Провайдеры» могло остаться открытым под этим — обновим его поля
       dirty = false;
       try { const po = $('provOverlay'); if (po && po.classList.contains('open') && typeof openProviders === 'function') openProviders(); } catch (_) {}
@@ -7660,30 +7692,33 @@ button{touch-action:manipulation}
     const o = document.getElementById('keysOverlay'), t = e.target && e.target.closest ? e.target.closest('button') : null;
     if (e.target === o || (t && t.dataset && t.dataset.x)) { closeKeys(); return; }
     if (!t || !t.dataset || !t.dataset.a) return;
-    const a = t.dataset.a, it = items().find(x => x.id === t.dataset.i);
+    const a = t.dataset.a, it = items().find(x => x.id === selected);
     if (a === 'copy' && it) copyText(it.get(), t);
-    else if (a === 'edit' && it) { editing = it.id; render(); }
-    else if (a === 'cancel') { editing = null; render(); }
-    else if (a === 'save' && it) {
-      const v = ((document.getElementById('keInp') || {}).value || '').trim();
+    else if (a === 'edit' || a === 'cancel') { editing = a === 'edit'; render(); }
+    else if (a === 'save' || a === 'remove') {
+      const v = a === 'remove' ? '' : $('keInp').value.trim();
+      if (!v && a === 'save') { $('keInp').focus(); toast('Заполни поле'); return; }
+      if (!v && !confirm('Удалить сохранённые данные для ' + it.name + '?')) return;
       it.set(v);
-      try { save(); } catch (_) {}
-      try { renderMenu(); } catch (_) {}
-      dirty = true; editing = null; render();
-      toast(v ? '✅ Сохранено: ' + it.name : '🗑 Ключ удалён: ' + it.name);
+      save(); renderMenu();
+      dirty = true; editing = false;
+      if (v && selected === 'k:cloudflare' && !state.cfAccount) selected = 'cf';
+      render();
     }
   }
 
-  window.openKeys = function () {
+  window.openKeys = function (id) {
     try { closeDrawer(); } catch (_) {}
     let o = document.getElementById('keysOverlay');
     if (!o) {
       o = document.createElement('div'); o.className = 'overlay'; o.id = 'keysOverlay';
-      o.innerHTML = '<div class="modal"><button class="btn-close-modal" data-x="1">✕</button><h2>🔑 Ключи</h2><div class="mb"></div></div>';
+      o.innerHTML = '<div class="modal" role="dialog" aria-labelledby="keyTitle"><button class="btn-close-modal" aria-label="Закрыть" data-x="1">✕</button><h2 id="keyTitle">🔑 API-ключи</h2><div class="mb kr"></div></div>';
       o.addEventListener('click', onClick);
       document.body.appendChild(o);
     }
-    editing = null; render(); o.classList.add('open');
+    const pid = $('modelSelect').value.split('|')[0];
+    selected = id || (isCustomId(pid) ? 'c:' + pid.slice(1) : 'k:' + pid);
+    editing = false; render(); o.classList.add('open'); $('keyService').focus();
   };
 })();
 </script>
