@@ -7536,7 +7536,7 @@ button{touch-action:manipulation}
   window.openTheme = function () { modal('thOverlay', '🎨 Тема оформления'); renderTheme(); };
 
   /* --- обновление приложения: APK из последнего релиза GitHub --- */
-  const REPO = 'syosuq7/burmalda', BUILD = '__BUILD__', CUR = /^\d+$/.test(BUILD) ? +BUILD : 0;
+  const REPO = 'definitelyadw-coder/burmalda', BUILD = '__BUILD__', CUR = /^\d+$/.test(BUILD) ? +BUILD : 0;
   async function latest() {
     const r = await fetch('https://api.github.com/repos/' + REPO + '/releases/tags/latest', { headers: { Accept: 'application/vnd.github+json' } });
     if (!r.ok) throw new Error(r.status === 404 ? 'релиза ещё нет — дождись конца сборки на GitHub (вкладка Actions)' : 'GitHub: ' + r.status);
